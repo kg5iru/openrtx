@@ -60,8 +60,15 @@ extern const struct Adc adc1;
 #define CONFIG_MIC_GAIN 32
 #define CONFIG_MIC_OVERSAMPLE 8
 
+/* M17 decoded voice gain, as M17 audio is quite low on this radio */
+#define CONFIG_M17_DECODE_GAIN 2
+
 #ifdef __cplusplus
 }
 #endif
+
+/* Message inbox and M17 SMS. */
+#define CONFIG_MESSAGES
+#define CONFIG_M17_SMS
 
 #endif /* HWCONFIG_H */

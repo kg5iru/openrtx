@@ -2,7 +2,7 @@
 ## OpenRTX - Modular Open Source Radio Firmware
 ##
 project('OpenRTX', ['c', 'cpp'],
-  version : '0.4.5',
+  version : '0.5.0',
   default_options : ['warning_level=3', 'b_staticpic=false'])
 
 ##
@@ -56,6 +56,10 @@ openrtx_src = ['openrtx/src/core/state.c',
                'openrtx/src/core/voicePromptUtils.c',
                'openrtx/src/core/voicePromptData.S',
                'openrtx/src/core/nvmem_access.c',
+               'openrtx/src/core/messages.c',
+               'openrtx/src/core/data_slicer.c',
+               'openrtx/src/core/vfo.c',
+               'openrtx/src/core/settings.c',
                'openrtx/src/rtx/rtx.cpp',
                'openrtx/src/rtx/OpMode_FM.cpp',
                'openrtx/src/rtx/OpMode_M17.cpp',
@@ -67,7 +71,11 @@ openrtx_src = ['openrtx/src/core/state.c',
                'openrtx/src/protocols/M17/Demodulator.cpp',
                'openrtx/src/protocols/M17/FrameEncoder.cpp',
                'openrtx/src/protocols/M17/FrameDecoder.cpp',
-               'openrtx/src/protocols/M17/LinkSetupFrame.cpp']
+               'openrtx/src/protocols/M17/LinkSetupFrame.cpp',
+               'openrtx/src/protocols/M17/PacketDeframer.cpp',
+               'openrtx/src/protocols/M17/PacketFramer.cpp',
+               'openrtx/src/protocols/M17/SmsPacket.cpp',
+               'openrtx/src/protocols/M17/MessageSource.cpp']
 
 openrtx_inc = ['openrtx/include', 'platform']
 
@@ -78,6 +86,7 @@ openrtx_inc = ['openrtx/include', 'platform']
 ui_src_default = ['openrtx/src/ui/default/ui.c',
                   'openrtx/src/ui/default/ui_main.c',
                   'openrtx/src/ui/default/ui_menu.c',
+                  'openrtx/src/ui/default/ui_messages.c',
                   'openrtx/src/ui/default/ui_strings.c']
 
 ui_src_module17 = ['openrtx/src/ui/module17/ui.c',
@@ -173,6 +182,7 @@ endif
 mdx_src = ['platform/drivers/NVM/W25Qx.c',
            'platform/drivers/NVM/nvmem_settings_MDx.c',
            'platform/drivers/NVM/nvmem_MDx.c',
+           'platform/drivers/NVM/eeep.c',
            'platform/drivers/audio/audio_MDx.cpp',
            'platform/drivers/baseband/HR_Cx000.cpp',
            'platform/drivers/baseband/HR_C6000.cpp',
@@ -519,6 +529,7 @@ mod17_src = ['platform/targets/Module17/platform.c',
              'platform/drivers/display/SSD1309_Mod17.c',
              'platform/drivers/keyboard/keyboard_Mod17.c',
              'platform/drivers/NVM/nvmem_Mod17.c',
+             'platform/drivers/NVM/eeep.c',
              'platform/drivers/CPS/cps_io_native_Mod17.c',
              'platform/drivers/baseband/radio_Mod17.cpp',
              'platform/drivers/audio/audio_Mod17.c',
@@ -647,6 +658,7 @@ dm1701_def += openrtx_def + stm32f405_def
 
 rt4d_src = ['platform/drivers/NVM/nvmem_rt4d.c',
             'platform/drivers/NVM/W25Qx.c',
+            'platform/drivers/NVM/eeep.c',
             'platform/targets/RT-4D/platform.c',
             'platform/drivers/backlight/backlight_RT4D.c',
             'platform/drivers/stubs/audio_stub.c',
@@ -873,7 +885,7 @@ mod17_opts = {
   'dependencies'       : [codec2_dep],
   'c_args'             : mod17_args,
   'cpp_args'           : mod17_args,
-  'link_args'          : ['-Wl,-T../platform/mcu/STM32F4xx/stm32_1m+192k_rom.ld']
+  'link_args'          : ['-Wl,-T../platform/mcu/STM32F4xx/linker_script_mod17.ld']
 }
 
 rt4d_opts = {
@@ -1259,13 +1271,33 @@ m17_packet_test = executable('m17_packet_test',
                               sources : unit_test_src + ['tests/unit/M17_packet.cpp'],
                               kwargs  : unit_test_opts)
 
+m17_decoder_test = executable('m17_decoder_test',
+                              sources : unit_test_src + ['tests/unit/M17_decoder.cpp'],
+                              kwargs  : unit_test_opts)
+
 dsp_oversampling_test = executable('dsp_oversampling_test',
                                     sources : unit_test_src + ['tests/unit/dsp_oversampling.cpp'],
                                     kwargs  : unit_test_opts)
 
+dsp_lowpass_test = executable('dsp_lowpass_test',
+                              sources : unit_test_src + ['tests/unit/dsp_lowpass.cpp'],
+                              kwargs  : unit_test_opts)
+
+dsp_dcblock_test = executable('dsp_dcblock_test',
+                              sources : unit_test_src + ['tests/unit/dsp_dcblock.cpp'],
+                              kwargs  : unit_test_opts)
+
 gfx_text_test = executable('gfx_text_test',
                             sources : unit_test_src + ['tests/unit/gfx_text.cpp'],
                             kwargs  : unit_test_opts)
+
+slevel_test = executable('slevel_test',
+                         sources : unit_test_src + ['tests/unit/slevel.cpp'],
+                         kwargs  : unit_test_opts)
+
+audio_codec_test = executable('audio_codec_test',
+                              sources : unit_test_src + ['tests/unit/audio_codec.cpp'],
+                              kwargs  : unit_test_opts)
 
 # Baseband replay (tests/platform/M17Replay.hpp): a command line tool and a
 # unit test replaying a committed recording through the same class. The test
@@ -1288,6 +1320,54 @@ m17_replay_test = executable('m17_replay_test',
                              sources : unit_test_src + m17_replay_src + m17_signal_src + ['tests/unit/M17_replay.cpp'],
                              kwargs  : m17_replay_test_opts)
 
+ringbuf_test = executable('ringbuf_test',
+                          sources : ['tests/unit/ringbuf.cpp'],
+                          kwargs  : unit_test_opts)
+
+rtx_tx_disable_test = executable('rtx_tx_disable_test',
+                                  sources : unit_test_src + ['tests/unit/rtx_tx_disable.cpp'],
+                                  kwargs  : unit_test_opts)
+
+m17_packet_disassembly_test = executable('m17_packet_disassembly_test',
+                                         sources : unit_test_src + ['tests/unit/M17_packet_disassembly.cpp'],
+                                         kwargs  : unit_test_opts)
+
+m17_packet_framing_test = executable('m17_packet_framing_test',
+                                     sources : unit_test_src + ['tests/unit/M17_packet_framing.cpp'],
+                                     kwargs  : unit_test_opts)
+
+m17_sms_packet_test = executable('m17_sms_packet_test',
+                                  sources : unit_test_src + ['tests/unit/M17_sms_packet.cpp'],
+                                  kwargs  : unit_test_opts)
+
+m17_packet_opmode_test = executable('m17_packet_opmode_test',
+                                     sources : unit_test_src + ['tests/unit/M17_packet_opmode.cpp'],
+                                     kwargs  : unit_test_opts)
+
+# Built without unit_test_src: the stub replaces the rtx_addPacketRx() and
+# rtx_addPacketTx() definitions from rtx.cpp. The CONFIG_MESSAGES_* sizes are
+# pinned so the size arithmetic in the tests holds whatever the defaults in
+# messages.c or a target's overrides are.
+messages_test_defs = ['-DCONFIG_MESSAGES_MAX_ENTRIES=32',
+                      '-DCONFIG_MESSAGES_POOL_BYTES=3200',
+                      '-DCONFIG_MESSAGES_MAX_SOURCES=2',
+                      '-DCONFIG_MESSAGES_RX_SLOTS=1']
+messages_test = executable('messages_test',
+                           sources : ['openrtx/src/core/messages.c',
+                                      'tests/unit/rtx_packet_stub.cpp',
+                                      'tests/unit/messages.cpp'],
+                           kwargs  : unit_test_opts + {
+                             'c_args'   : linux_c_args + messages_test_defs,
+                             'cpp_args' : linux_cpp_args + messages_test_defs})
+
+m17_sms_test = executable('m17_sms_test',
+                          sources : ['openrtx/src/core/messages.c',
+                                     'tests/unit/rtx_packet_stub.cpp',
+                                     'openrtx/src/protocols/M17/MessageSource.cpp',
+                                     'openrtx/src/protocols/M17/SmsPacket.cpp',
+                                     'tests/unit/m17_sms.cpp'],
+                          kwargs  : unit_test_opts)
+
 test('M17 Golay Unit Test',   m17_golay_test)
 test('M17 Viterbi Unit Test', m17_viterbi_test)
 test('M17 Demodulator Test',  m17_demodulator_test)
@@ -1299,6 +1379,19 @@ test('Codeplug Test',         cps_test)
 test('minmea conversion Test', minmea_conversion_test)
 test('UI Check Standby Test', ui_check_standby_test)
 test('M17 Packet Frame Test', m17_packet_test)
+test('M17 Frame Decoder Test', m17_decoder_test)
 test('DSP Oversampling Test', dsp_oversampling_test)
+test('DSP Low Pass Decimator Test', dsp_lowpass_test)
+test('DSP DC Block Test',    dsp_dcblock_test)
 test('GFX Text Test',        gfx_text_test)
+test('S-Level Test', slevel_test)
+test('Audio Codec Test',     audio_codec_test)
 test('M17 Baseband Replay Test', m17_replay_test, timeout : 120) # ~40 s in CI with coverage
+test('Ring Buffer Test', ringbuf_test)
+test('RTX TX Disable Test', rtx_tx_disable_test)
+test('M17 Packet Disassembly Test', m17_packet_disassembly_test)
+test('M17 Packet Framing Test', m17_packet_framing_test)
+test('M17 SMS Packet Test', m17_sms_packet_test)
+test('M17 Packet OpMode Test', m17_packet_opmode_test)
+test('Messages Test', messages_test)
+test('M17 SMS Source Test', m17_sms_test)

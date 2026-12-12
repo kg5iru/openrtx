@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: Copyright 2020-2026 OpenRTX Contributors
- * 
+ *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -169,7 +169,8 @@ void _ui_drawMenuList(uint8_t selected, int (*getCurrentEntry)(char *buf, uint8_
                 gfx_drawRect(rect_pos, CONFIG_SCREEN_WIDTH, layout.menu_h, color_white, true);
                 announceMenuItemIfNeeded(entry_buf, NULL, false);
             }
-            gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, entry_buf);
+            gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, "%s",
+                      entry_buf);
             pos.y += layout.menu_h;
         }
     }
@@ -224,8 +225,10 @@ void _ui_drawMenuListValue(ui_state_t* ui_state, uint8_t selected,
                                              ui_state->edit_mode);
                 }
             }
-            gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, entry_buf);
-            gfx_print(pos, layout.menu_font, TEXT_ALIGN_RIGHT, text_color, value_buf);
+            gfx_print(pos, layout.menu_font, TEXT_ALIGN_LEFT, text_color, "%s",
+                      entry_buf);
+            gfx_print(pos, layout.menu_font, TEXT_ALIGN_RIGHT, text_color, "%s",
+                      value_buf);
             pos.y += layout.menu_h;
         }
     }
@@ -421,23 +424,21 @@ int _ui_getM17ValueName(char *buf, uint8_t max_len, uint8_t index)
         case M17_CALLSIGN:
             sniprintf(buf, max_len, "%s", last_state.settings.callsign);
             break;
-
         case M17_METATEXT:
             // limit display to 8 characters
-            if (strlen(last_state.settings.M17_meta_text) > 7)
+            if (strlen(last_state.channel.M17_meta_text) > 7)
             {
                 char tmp[8];
-                memcpy(tmp, last_state.settings.M17_meta_text, 7);
+                memcpy(tmp, last_state.channel.M17_meta_text, 7);
                 tmp[7] = 0;
                 // append asterisk to indicate more characters than displayed
                 sniprintf(buf, max_len, "%s*", tmp);
             }
             else
-                sniprintf(buf, max_len, "%s", last_state.settings.M17_meta_text);
+                sniprintf(buf, max_len, "%s", last_state.channel.M17_meta_text);
         break;
-
         case M17_CAN:
-            sniprintf(buf, max_len, "%d", last_state.settings.m17_can);
+            sniprintf(buf, max_len, "%d", last_state.channel.m17_can);
             break;
         case M17_CAN_RX:
             sniprintf(buf, max_len, "%s", (last_state.settings.m17_can_rx) ?

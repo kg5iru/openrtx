@@ -46,9 +46,11 @@ bool codec_startEncode(const pathId path);
  * is already an operation in progress, this function returns false.
  *
  * @param path: audio path for decoded audio.
+ * @param gain: integer gain applied to the decoded samples, saturating; 1 for
+ * none.
  * @return true on success, false on failure.
  */
-bool codec_startDecode(const pathId path);
+bool codec_startDecode(const pathId path, const uint8_t gain);
 
 /**
  * Stop an ongoing encoding or decoding operation.
@@ -64,6 +66,14 @@ void codec_stop(const pathId path);
  * @return true if the codec thread is active.
  */
 bool codec_running();
+
+/**
+ * Check if the codec has no frames queued for a given audio path.
+ *
+ * @param path: audio path on which the operation was started.
+ * @return true if the codec is not running on that path or its queue is empty.
+ */
+bool codec_queueEmpty(const pathId path);
 
 /**
  * Get a compressed audio frame from the internal queue. Each frame is composed

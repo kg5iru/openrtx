@@ -53,7 +53,6 @@ openrtx/include/core/goertzel.hpp
 openrtx/include/core/gps.h
 openrtx/include/core/iir.hpp
 openrtx/include/core/queue.h
-openrtx/include/core/ringbuf.hpp
 openrtx/include/core/settings.h
 openrtx/include/core/threads.h
 openrtx/include/interfaces/keyboard.h
@@ -82,10 +81,7 @@ openrtx/include/protocols/M17/StreamFrame.hpp
 openrtx/include/protocols/M17/Synchronizer.hpp
 openrtx/include/protocols/M17/Utils.hpp
 openrtx/include/protocols/M17/Viterbi.hpp
-openrtx/include/rtx/OpMode.hpp
 openrtx/include/rtx/OpMode_FM.hpp
-openrtx/include/rtx/OpMode_M17.hpp
-openrtx/include/rtx/rtx.h
 openrtx/include/ui/EnglishStrings.h
 openrtx/include/ui/SpanishStrings.h
 openrtx/include/ui/ui_default.h
@@ -114,8 +110,6 @@ openrtx/src/protocols/M17/LinkSetupFrame.cpp
 openrtx/src/protocols/M17/MetaText.cpp
 openrtx/src/protocols/M17/Modulator.cpp
 openrtx/src/rtx/OpMode_FM.cpp
-openrtx/src/rtx/OpMode_M17.cpp
-openrtx/src/rtx/rtx.cpp
 openrtx/src/ui/default/ui.c
 openrtx/src/ui/default/ui_main.c
 openrtx/src/ui/default/ui_menu.c
@@ -155,15 +149,9 @@ platform/drivers/NVM/AT24Cx.h
 platform/drivers/NVM/AT24Cx_GDx.c
 platform/drivers/NVM/W25Qx.c
 platform/drivers/NVM/W25Qx.h
-platform/drivers/NVM/eeep.c
-platform/drivers/NVM/eeep.h
 platform/drivers/NVM/flash_zephyr.c
 platform/drivers/NVM/flash_zephyr.h
-platform/drivers/NVM/nvmem_CS7000.c
-platform/drivers/NVM/nvmem_GDx.c
-platform/drivers/NVM/nvmem_MDx.c
 platform/drivers/NVM/nvmem_Mod17.c
-platform/drivers/NVM/nvmem_linux.c
 platform/drivers/NVM/nvmem_settings_MDx.c
 platform/drivers/NVM/nvmem_ttwrplus.c
 platform/drivers/SPI/spi_bitbang.c
