@@ -41,7 +41,7 @@ extern "C" {
  * the count is emitted once there is room again. Records wait in the ring
  * until a host opens the port (DTR set), so boot messages are not lost.
  *
- * Without CONFIG_LOG every macro compiles to nothing.
+ * Without CONFIG_RTXLINK_LOG every macro compiles to nothing.
  */
 
 enum LogLevel {
@@ -62,7 +62,7 @@ log_checkFormat(const char *fmt, ...)
     (void)fmt;
 }
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 
 /* Levels above this one are removed at compile time. */
 #ifndef LOG_COMPILE_LEVEL
@@ -174,7 +174,7 @@ uint64_t log_portTimeToUs(uint64_t time);
             log_text((lvl), (tag), (text)); \
     } while (0)
 
-#else /* CONFIG_LOG */
+#else /* CONFIG_RTXLINK_LOG */
 
 #define LOG_AT(lvl, tag, ...)             \
     do {                                  \
@@ -193,7 +193,7 @@ uint64_t log_portTimeToUs(uint64_t time);
         (void)sizeof(text);      \
     } while (0)
 
-#endif /* CONFIG_LOG */
+#endif /* CONFIG_RTXLINK_LOG */
 
 #define LOG_E(tag, ...) LOG_AT(LOG_LVL_ERROR, tag, __VA_ARGS__)
 #define LOG_W(tag, ...) LOG_AT(LOG_LVL_WARN, tag, __VA_ARGS__)

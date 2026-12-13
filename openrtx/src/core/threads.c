@@ -200,7 +200,7 @@ void *rtx_threadFunc(void *arg)
     return NULL;
 }
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 /**
  * \internal Log thread: formats queued log records and sends them over
  * rtxlink. Lowest priority, so it only runs when the radio is idle.
@@ -265,7 +265,7 @@ void create_threads()
     pthread_t ui_thread;
     pthread_create(&ui_thread, &ui_attr, ui_threadFunc, NULL);
 
-    #ifdef CONFIG_LOG
+    #ifdef CONFIG_RTXLINK_LOG
     pthread_attr_t log_attr;
     pthread_attr_init(&log_attr);
     pthread_attr_setstacksize(&log_attr, LOG_THREAD_STKSIZE);

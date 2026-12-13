@@ -623,7 +623,7 @@ if get_option('rtxlink_log')
                   'platform/mcu/STM32H7xx/drivers/log_port.c',
                   'openrtx/src/core/rtxlink.c',
                   'openrtx/src/core/log.c']
-  cs7000p_def += {'CONFIG_LOG': ''}
+  cs7000p_def += {'CONFIG_RTXLINK_LOG': ''}
 endif
 
 cs7000p_src += openrtx_src + stm32h743_src + miosix_cm7_src + ui_src_default
