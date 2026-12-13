@@ -19,13 +19,9 @@
 
 using namespace P25;
 
-Modulator::Modulator()
-    : pendingSymbols(0)
-    , idleBuffer(nullptr)
-    , outStream(-1)
-    , outPath(-1)
-    , txRunning(false)
-    , invPhase(false)
+Modulator::Modulator() :
+    pendingSymbols(0), idleBuffer(nullptr), outStream(-1), outPath(-1),
+    txRunning(false), invPhase(false)
 {
 }
 

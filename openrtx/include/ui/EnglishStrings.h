@@ -96,5 +96,12 @@ const stringsTable_t englishStrings =
     .canRxCheck        = "CAN RX Check",
     .fmsettings        = "FM Settings",
     .metaText          = "Meta Txt",
+    .messages          = "Messages",
+    .noMessages        = "No messages",
+    .newMessage        = "New Message",
+    .reply             = "Reply",
+    .send              = "Send",
+    .to                = "To",
+    .message           = "Message",
 };
 #endif  // ENGLISHSTRINGS_H

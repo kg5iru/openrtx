@@ -13,7 +13,7 @@
 #include "drivers/bluetooth/bt_CS7000.h"
 #include <pthread.h>
 #include <string.h>
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 #include "usb_cdc.h"
 #endif
 
@@ -186,7 +186,7 @@ static void receive()
     if (n == 0)
         return;
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
     if (usbbt_connected())
         usb_bt_chardev.api->write(&usb_bt_chardev, chunk, n);
 #endif
@@ -215,7 +215,7 @@ static void receive()
     }
 }
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 // Bytes from the computer go to the module as they are
 static void bridge()
 {
@@ -299,7 +299,7 @@ static void *btThread(void *arg)
         }
 
         receive();
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
         bridge();
 #endif
 

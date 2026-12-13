@@ -17,7 +17,7 @@
 #include <string.h>
 #include "core/gps.h"
 #include "core/log.h"
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 #include "usb_cdc.h"
 #ifdef CONFIG_CAT
 #include "core/cat.h"
@@ -41,7 +41,7 @@ static const hwInfo_t hwInfo =
 };
 
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 /*
  * The log works from the first line of platform_init(): records wait in RAM
  * until the USB port is up and a host opens it. The port itself is started
@@ -88,7 +88,7 @@ void cat_portSetPtt(bool on)
 
 void platform_init()
 {
-    #ifdef CONFIG_LOG
+    #ifdef CONFIG_RTXLINK_LOG
     // Reset cause, read before anything else; the vendor boot loader runs
     // before us and may have cleared some flags already.
     resetFlags = RCC->RSR;
@@ -117,7 +117,7 @@ void platform_init()
     gpioDev_set(MAIN_PWR_SW);
     #endif
 
-    #ifdef CONFIG_LOG
+    #ifdef CONFIG_RTXLINK_LOG
     startLog();
     #endif
 }

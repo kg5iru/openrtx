@@ -28,8 +28,8 @@ public:
      *
      * @param sync_word: symbols of the target syncword.
      */
-    Synchronizer(std::array<int8_t, SYNCW_SIZE> &&sync_word)
-        : syncword(std::move(sync_word))
+    Synchronizer(std::array<int8_t, SYNCW_SIZE> &&sync_word) :
+        syncword(std::move(sync_word))
     {
         reset();
     }

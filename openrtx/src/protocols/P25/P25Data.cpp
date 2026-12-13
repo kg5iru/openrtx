@@ -49,16 +49,9 @@ const unsigned char BIT_MASK_TABLE[] = { 0x80U, 0x40U, 0x20U, 0x10U,
                         (p[(i) >> 3] & ~BIT_MASK_TABLE[(i) & 7])
 #define READ_BIT(p, i) (p[(i) >> 3] & BIT_MASK_TABLE[(i) & 7])
 
-CP25Data::CP25Data()
-    : m_mi(NULL)
-    , m_mfId(0U)
-    , m_algId(0x80U)
-    , m_kId(0U)
-    , m_lcf(0x00U)
-    , m_emergency(false)
-    , m_srcId(0U)
-    , m_dstId(0U)
-    , m_rs241213()
+CP25Data::CP25Data() :
+    m_mi(NULL), m_mfId(0U), m_algId(0x80U), m_kId(0U), m_lcf(0x00U),
+    m_emergency(false), m_srcId(0U), m_dstId(0U), m_rs241213()
 {
     m_mi = new unsigned char[P25_MI_LENGTH_BYTES];
 }

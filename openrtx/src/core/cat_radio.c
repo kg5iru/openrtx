@@ -82,7 +82,7 @@ static bool setTxFrequency(freq_t freq)
 
 static bool transmitting(void)
 {
-    return rtx_getCurrentStatus().opStatus == TX;
+    return rtx_getStatus()->opStatus == TX;
 }
 
 static rssi_t rssi(void)

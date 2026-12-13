@@ -13,12 +13,9 @@ using namespace NXDN;
 
 static_assert(tx_taps_48k.size() == 240, "12 symbols of 20 samples");
 
-Modulator::Modulator()
-    : idleBuffer(nullptr)
-    , outStream(-1)
-    , outPath(-1)
-    , txRunning(false)
-    , invPhase(false)
+Modulator::Modulator() :
+    idleBuffer(nullptr), outStream(-1), outPath(-1), txRunning(false),
+    invPhase(false)
 {
     history.fill(0);
 }

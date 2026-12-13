@@ -11,12 +11,9 @@
 
 using namespace YSF;
 
-Modulator::Modulator()
-    : idleBuffer(nullptr)
-    , outStream(-1)
-    , outPath(-1)
-    , txRunning(false)
-    , invPhase(false)
+Modulator::Modulator() :
+    idleBuffer(nullptr), outStream(-1), outPath(-1), txRunning(false),
+    invPhase(false)
 {
 }
 

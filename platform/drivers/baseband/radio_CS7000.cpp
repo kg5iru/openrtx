@@ -167,14 +167,18 @@ void radio_init(const rtxStatus_t *rtxState)
     gpio_setMode(AIN_CTCSS,ANALOG);
 
     /*
-     * Configure ADC3 stream, used for CTCSS detection
+     * Configure the ADC stream used for CTCSS detection. On the CS7000-PLUS
+     * PA2 reaches only ADC1 and ADC2: CTCSS uses ADC2, already set up by
+     * audio_init().
      */
     ctcssCtx.buffer = ctcssSamples;
     ctcssCtx.bufSize = ARRAY_SIZE(ctcssSamples);
     ctcssCtx.bufMode = BUF_CIRC_DOUBLE;
     ctcssCtx.sampleRate = CTCSS_SAMPLE_RATE;
     ctcssCtx.running = 0;
+#ifndef PLATFORM_CS7000P
     stm32adc_init(STM32_ADC_ADC3);
+#endif
 
     /*
      * Configure and enable DAC
@@ -344,9 +348,25 @@ void radio_enableRx()
     AK2365A_setFilterBandwidth(&detector,
         (config->opMode == OPMODE_DMR) ? AK2365A_BPF_4p5 : AK2365A_BPF_6);
 
+    // HR_C6000 RX audio filters for the channel bandwidth
+    if(config->opMode == OPMODE_FM)
+    {
+        FmConfig rxCfg = FmConfig::BPF_EN | FmConfig::PREEMPH_EN;
+        if(config->bandwidth != BW_12_5)
+            rxCfg = rxCfg | FmConfig::RX_BW_25kHz;
+
+        C6000.setAnalogRxConfig(rxCfg);
+    }
+
     // Start sampling of CTCSS signal, if enabled
     if((config->opMode == OPMODE_FM) && (config->rxToneEn == true))
+    {
+#ifdef PLATFORM_CS7000P
+        stm32_adc_audio_driver.start(STM32_ADC_ADC2, (void *) ADC_CTCSS_CH, &ctcssCtx);
+#else
         stm32_adc_audio_driver.start(STM32_ADC_ADC3, (void *) ADC_CTCSS_CH, &ctcssCtx);
+#endif
+    }
 
     /*
      * OPEN QUESTION, not resolved by the schematic alone: for FM/M17, the

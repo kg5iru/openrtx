@@ -48,25 +48,11 @@ bool nxdn_getCallInfo(nxdnCallInfo_t *out)
     return true;
 }
 
-OpMode_NXDN::OpMode_NXDN()
-    : enterRx(false)
-    , rxOn(false)
-    , basebandPath(-1)
-    , basebandId(-1)
-    , ran(0)
-    , framesSinceGood(0)
-    , unlockedTicks(0)
-    , flywheel(0)
-    , lastOption(STEAL_NONE)
-    , goodVoice(0)
-    , partsSeen(0)
-    , rxCall{}
-    , transmitting(false)
-    , pttHeld(false)
-    , txFrames(0)
-    , txSilence(0)
-    , txStart(0)
-    , txCall{}
+OpMode_NXDN::OpMode_NXDN() :
+    enterRx(false), rxOn(false), basebandPath(-1), basebandId(-1), ran(0),
+    framesSinceGood(0), unlockedTicks(0), flywheel(0), lastOption(STEAL_NONE),
+    goodVoice(0), partsSeen(0), rxCall{}, transmitting(false), pttHeld(false),
+    txFrames(0), txSilence(0), txStart(0), txCall{}
 {
 }
 

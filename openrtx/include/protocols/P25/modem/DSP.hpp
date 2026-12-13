@@ -104,8 +104,8 @@ static constexpr std::array<float, 45> rx_filter_24k = {
 /*
  * FIR implementations of the P25 modem filters.
  */
-extern Fir<std::tuple_size<decltype(P25::tx_pulse_48k)>::value> pulse_48k;
-extern Fir<std::tuple_size<decltype(P25::rx_filter_24k)>::value> rxf_24k;
+extern Fir<float, std::tuple_size<decltype(P25::tx_pulse_48k)>::value> pulse_48k;
+extern Fir<float, std::tuple_size<decltype(P25::rx_filter_24k)>::value> rxf_24k;
 
 } /* P25 */
 

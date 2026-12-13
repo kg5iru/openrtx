@@ -69,23 +69,11 @@ static Biquad onePole(const float f0)
 static constexpr float DEEMPH_HZ = 300.0f;
 static constexpr float DEEMPH_GAIN = 3.48f;
 
-OpMode_FM_CS7000::OpMode_FM_CS7000()
-    : rfSqlOpen(false)
-    , sqlOpen(false)
-    , enterRx(true)
-    , rxAudioPath(-1)
-    , txAudioPath(-1)
-    , usbRxOn(false)
-    , usbRxPath(-1)
-    , usbRxStream(-1)
-    , usbRxPeak(0)
-    , hpf{}
-    , deemph{}
-    , lpf{}
-    , usbTx(false)
-    , usbTxStream(-1)
-    , usbTxIdle(nullptr)
-    , usbTxPeak(0)
+OpMode_FM_CS7000::OpMode_FM_CS7000() :
+    rfSqlOpen(false), sqlOpen(false), enterRx(true), rxAudioPath(-1),
+    txAudioPath(-1), usbRxOn(false), usbRxPath(-1), usbRxStream(-1),
+    usbRxPeak(0), hpf{}, deemph{}, lpf{}, usbTx(false), usbTxStream(-1),
+    usbTxIdle(nullptr), usbTxPeak(0)
 {
 }
 

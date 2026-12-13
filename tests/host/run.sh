@@ -13,7 +13,7 @@ set -e
 out=$(mktemp -d)
 trap 'rm -rf "$out"' EXIT
 
-CFLAGS="-std=gnu11 -Wall -Wextra -Werror -DCONFIG_LOG -Iopenrtx/include"
+CFLAGS="-std=gnu11 -Wall -Wextra -Werror -DCONFIG_RTXLINK_LOG -Iopenrtx/include"
 
 cc $CFLAGS -o "$out/log_test" tests/host/log_test.c \
     openrtx/src/core/log.c openrtx/src/core/rtxlink.c

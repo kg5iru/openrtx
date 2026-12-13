@@ -164,7 +164,7 @@ private:
     float corrThreshold;
     float dcLevel; ///< Slow DC estimate, see sample()
 
-    Fir<std::tuple_size<decltype(rrc_taps_24k)>::value> rrc;
+    Fir<float, std::tuple_size<decltype(rrc_taps_24k)>::value> rrc;
     Correlator<SYNC_SYMBOLS, SAMPLES_PER_SYMBOL> correlator;
     Synchronizer<SYNC_SYMBOLS, SAMPLES_PER_SYMBOL> sync;
     Iir<3> sampleFilter;

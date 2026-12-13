@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: Copyright 2020-2026 OpenRTX Contributors
- * 
+ *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -23,6 +23,9 @@
 #include "core/voicePrompts.h"
 #include "core/log.h"
 #include "core/cat.h"
+#include "core/messages.h"
+#include "protocols/M17/MessageSource.h"
+#include "core/beeps.h"
 
 #if defined(PLATFORM_TTWRPLUS)
 #include "pmu.h"
@@ -47,6 +50,14 @@ void *ui_threadFunc(void *arg)
     bool sync_rtx = true;
     long long time = 0;
 
+    #if defined(CONFIG_MESSAGES)
+    messages_init();
+    #endif
+
+    #if defined(CONFIG_M17_SMS)
+    messages_registerSource(&m17_sms_src);
+    #endif
+
     // Load initial state and update the UI
     ui_saveState();
     ui_updateGUI();
@@ -69,6 +80,11 @@ void *ui_threadFunc(void *arg)
 
         vp_tick(); // continue playing voice prompts in progress if any.
 
+        #if defined(CONFIG_MESSAGES)
+        if(messages_task(state.channel.mode) > 0)
+            vp_beep(BEEP_NEW_MESSAGE, LONG_BEEP);
+        #endif
+
         // If synchronization needed take mutex and update RTX configuration
         if (sync_rtx) {
             pthread_mutex_lock(&rtx_mutex);
@@ -76,22 +92,24 @@ void *ui_threadFunc(void *arg)
             rtx_cfg.bandwidth = state.channel.bandwidth;
             rtx_cfg.rxFrequency = state.channel.rx_frequency;
             rtx_cfg.txFrequency = state.channel.tx_frequency;
-            rtx_cfg.txPower = state.channel.power;
-            rtx_cfg.sqlLevel = state.settings.sqlLevel;
-            rtx_cfg.rxToneEn = state.channel.fm.rxToneEn;
-            rtx_cfg.rxTone = ctcss_tone[state.channel.fm.rxTone];
-            rtx_cfg.txToneEn = state.channel.fm.txToneEn;
-            rtx_cfg.txTone = ctcss_tone[state.channel.fm.txTone];
-            rtx_cfg.toneEn = state.tone_enabled;
+            rtx_cfg.txPower     = state.channel.power;
+            rtx_cfg.sqlLevel    = state.channel.sqlLevel;
+            rtx_cfg.rxToneEn    = state.channel.fm.rxToneEn;
+            rtx_cfg.rxTone      = ctcss_tone[state.channel.fm.rxTone];
+            rtx_cfg.txToneEn    = state.channel.fm.txToneEn;
+            rtx_cfg.txTone      = ctcss_tone[state.channel.fm.txTone];
+            rtx_cfg.toneEn      = state.tone_enabled;
 
-            // Enable Tx if channel allows it and we are in UI main screen
-            rtx_cfg.txDisable = state.channel.rx_only || state.txDisable;
+            // Hard channel TX lockout: rx-only channels block all transmission.
+            // PTT gate: additionally blocked when the UI is outside VFO/MEM screens.
+            rtx_cfg.txDisable  = state.channel.rx_only;
+            rtx_cfg.pttDisable = state.channel.rx_only || state.pttDisable;
 
             // Copy new M17 CAN, source and destination addresses
-            rtx_cfg.can = state.settings.m17_can;
+            rtx_cfg.m17_can = state.channel.m17_can;
             rtx_cfg.canRxEn = state.settings.m17_can_rx;
             strncpy(rtx_cfg.source_address, state.settings.callsign, 10);
-            strncpy(rtx_cfg.destination_address, state.settings.m17_dest, 10);
+            strncpy(rtx_cfg.destination_address, state.channel.m17_dest, 10);
 #if defined(CONFIG_P25)
             // Copy new P25 NAC, IDs, level and options
             rtx_cfg.p25Nac = state.settings.p25_nac;
@@ -155,6 +173,10 @@ void *ui_threadFunc(void *arg)
 
     ui_terminate();
     gfx_terminate();
+
+    #if defined(CONFIG_MESSAGES)
+    messages_terminate();
+    #endif
 
     return NULL;
 }
@@ -249,7 +271,7 @@ static void *cat_threadFunc(void *arg)
 }
 #endif
 
-#ifdef CONFIG_LOG
+#ifdef CONFIG_RTXLINK_LOG
 /**
  * \internal Log thread: formats queued log records and sends them over
  * rtxlink. Lowest priority, so it only runs when the radio is idle.
@@ -314,7 +336,7 @@ void create_threads()
     pthread_t ui_thread;
     pthread_create(&ui_thread, &ui_attr, ui_threadFunc, NULL);
 
-    #ifdef CONFIG_LOG
+    #ifdef CONFIG_RTXLINK_LOG
     pthread_attr_t log_attr;
     pthread_attr_init(&log_attr);
     pthread_attr_setstacksize(&log_attr, LOG_THREAD_STKSIZE);

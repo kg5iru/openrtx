@@ -46,8 +46,8 @@ static inline void setSymbol(frame_t &frame, const size_t i,
     frame[byte] = (frame[byte] & ~(0x03 << shift)) | (dibit << shift);
 }
 
-Demodulator::Demodulator()
-    : rrc(rrc_taps_24k), sync(syncSymbols()), sampleFilter(sfNum, sfDen)
+Demodulator::Demodulator() :
+    rrc(rrc_taps_24k), sync(syncSymbols()), sampleFilter(sfNum, sfDen)
 {
     reset();
 }

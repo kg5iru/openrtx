@@ -106,24 +106,11 @@ enum : uint8_t { WAKE_NONE = 0, WAKE_SENDING, WAKE_WAITING };
 static constexpr uint8_t WAKE_WAIT_TICKS = 20; // 600 ms
 static constexpr uint8_t WAKE_TRIES = 3;
 
-OpMode_DMR::OpMode_DMR()
-    : enterRx(true)
-    , transmitting(false)
-    , pttHeld(false)
-    , txTicks(0)
-    , txStart(0)
-    , stopTick(0)
-    , wakePhase(WAKE_NONE)
-    , wakeTries(0)
-    , wakeTicks(0)
-    , wakeStart(0)
-    , replyId(0)
-    , replyTime(0)
-    , txIsData(false)
-    , wakeForData(false)
-    , aprsPending(false)
-    , aprsLast(0)
-    , aprsIpId(1)
+OpMode_DMR::OpMode_DMR() :
+    enterRx(true), transmitting(false), pttHeld(false), txTicks(0), txStart(0),
+    stopTick(0), wakePhase(WAKE_NONE), wakeTries(0), wakeTicks(0), wakeStart(0),
+    replyId(0), replyTime(0), txIsData(false), wakeForData(false),
+    aprsPending(false), aprsLast(0), aprsIpId(1)
 {
 }
 

@@ -79,23 +79,11 @@ bool ysf_getCallInfo(ysfCallInfo_t *out)
     return true;
 }
 
-OpMode_YSF::OpMode_YSF()
-    : enterRx(false)
-    , rxOn(false)
-    , basebandPath(-1)
-    , basebandId(-1)
-    , framesSinceGood(0)
-    , unlockedTicks(0)
-    , lastDt(0)
-    , flywheel(0)
-    , rxDgid(0)
-    , transmitting(false)
-    , pttHeld(false)
-    , txFn(0)
-    , txFrames(0)
-    , txSilence(0)
-    , txStart(0)
-    , txVw(false)
+OpMode_YSF::OpMode_YSF() :
+    enterRx(false), rxOn(false), basebandPath(-1), basebandId(-1),
+    framesSinceGood(0), unlockedTicks(0), lastDt(0), flywheel(0), rxDgid(0),
+    transmitting(false), pttHeld(false), txFn(0), txFrames(0), txSilence(0),
+    txStart(0), txVw(false)
 {
 }
 

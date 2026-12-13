@@ -25,13 +25,9 @@ public:
     /**
      * Constructor
      */
-    DevEstimator()
-        : outerDev({ 0, 0 })
-        , offset(0)
-        , posAccum(0)
-        , negAccum(0)
-        , posCnt(0)
-        , negCnt(0)
+    DevEstimator() :
+        outerDev({ 0, 0 }), offset(0), posAccum(0), negAccum(0), posCnt(0),
+        negCnt(0)
     {
     }
 

@@ -52,18 +52,10 @@ void addSyncAndNid(uint8_t *data, const uint8_t duid, const uint16_t nac)
 
 } // namespace
 
-OpMode_P25::OpMode_P25()
-    : startRx(false)
-    , startTx(false)
-    , locked(false)
-    , dataValid(false)
-    , invertTxPhase(false)
-    , invertRxPhase(false)
-    , ldu2Next(false)
-    , callForUs(false)
-    , txNac(0)
-    , rxAudioPath(-1)
-    , txAudioPath(-1)
+OpMode_P25::OpMode_P25() :
+    startRx(false), startTx(false), locked(false), dataValid(false),
+    invertTxPhase(false), invertRxPhase(false), ldu2Next(false),
+    callForUs(false), txNac(0), rxAudioPath(-1), txAudioPath(-1)
 {
 }
 

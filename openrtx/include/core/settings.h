@@ -1,6 +1,6 @@
 /*
  * SPDX-FileCopyrightText: Copyright 2020-2026 OpenRTX Contributors
- * 
+ *
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
@@ -10,26 +10,44 @@
 #include "hwconfig.h"
 #include <stdbool.h>
 
-typedef enum {
-    TIMER_OFF = 0,
-    TIMER_5S = 1,
-    TIMER_10S = 2,
-    TIMER_15S = 3,
-    TIMER_20S = 4,
-    TIMER_25S = 5,
-    TIMER_30S = 6,
-    TIMER_1M = 7,
-    TIMER_2M = 8,
-    TIMER_3M = 9,
-    TIMER_4M = 10,
-    TIMER_5M = 11,
+/**
+ * \file
+ * This file contains the definition for the device settings data structure and
+ * the functions to load/save its content from non-volatile memory.
+ *
+ * Settings are saved alternately across two partitions using an A/B partitions
+ * scheme to ensure that there is always a valid copy of the settings on the
+ * device. If an error occurs during the save, or if the latest copy gets
+ * corruptes, there is at lease one previous copy stored in the other
+ * partition.
+ */
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+typedef enum
+{
+    TIMER_OFF =  0,
+    TIMER_5S  =  1,
+    TIMER_10S =  2,
+    TIMER_15S =  3,
+    TIMER_20S =  4,
+    TIMER_25S =  5,
+    TIMER_30S =  6,
+    TIMER_1M  =  7,
+    TIMER_2M  =  8,
+    TIMER_3M  =  9,
+    TIMER_4M  = 10,
+    TIMER_5M  = 11,
     TIMER_15M = 12,
     TIMER_30M = 13,
     TIMER_45M = 14,
-    TIMER_1H = 15
-} display_timer_t;
+    TIMER_1H  = 15
+}
+display_timer_t;
 
-typedef struct
+struct oldSettings
 {
     uint8_t brightness;           // Display brightness
     uint8_t contrast;             // Display contrast
@@ -49,6 +67,10 @@ typedef struct
     bool    showBatteryIcon;      // Battery display true: icon, false: percentage
     bool    gpsSetTime;           // Use GPS to ajust RTC time
     char    M17_meta_text[53];    // M17 Meta Text to send
+    /*
+     * CS7000-PLUS all-mode builds stored their fields here, after the
+     * upstream ones: kept so that state_init() can migrate them.
+     */
 #ifdef CONFIG_DMR_CS7000
     uint8_t dmr_cc;               // DMR colour code + 1, 0 = not set (1)
     uint32_t dmr_rxTg;            // DMR talkgroup to receive, 0 = all
@@ -91,7 +113,84 @@ typedef struct
     uint8_t voice_gain;           // Digital voice gain step + 1, 0 = default
 #endif
 }
-__attribute__((packed)) settings_t;
+__attribute__((packed));
+
+typedef struct oldSettings settings_t;
+
+/**
+ * Device settings data structure.
+ *
+ * Updating the data structure MUST be done according to the following rules:
+ * - obsolete fields are never removed;
+ * - new fields have to be added at the end of the structure;
+ * - for entries requiring less than 8 bits, use bitfields;
+ * - do not use bool for true/false settings entries.
+ */
+struct settings
+{
+    uint8_t  brightness;           ///< Display brightness
+    uint8_t  contrast;             ///< Display contrast
+    uint8_t  voxLevel;             ///< Vox level
+    int8_t   utc_timezone;         ///< Timezone, in units of half hours
+    char     callsign[12];         ///< Plaintext callsign
+    uint32_t display_timer   : 4,  ///< Standby timer
+             vpLevel         : 3,  ///< Voice prompt level
+             vpPhoneticSpell : 1,  ///< Phonetic spell enabled
+             macroMenuLatch  : 1,  ///< Automatic latch of macro menu
+             gps_enabled     : 1,  ///< GPS active
+             gpsSetTime      : 1,  ///< Use GPS to ajust RTC time
+             m17_can_rx      : 1,  ///< Check M17 CAN on RX
+             showBatteryIcon : 1,  ///< Battery display true: icon, false: percentage
+             _reserved       : 19; ///< Reserved for future use, keep set to 0
+    /*
+     * CS7000-PLUS all-mode fields.  A record saved without them (a build
+     * with other options, or upstream OpenRTX) reads them back from
+     * default_settings, and the accessors below take 0 or erased flash
+     * (0xFF) as not set.
+     */
+#ifdef CONFIG_DMR_CS7000
+    uint8_t dmr_cc;               // DMR colour code + 1, 0 = not set (1)
+    uint32_t dmr_rxTg;            // DMR talkgroup to receive, 0 = all
+    uint8_t dmr_ts;               // DMR timeslot to receive, 0 = any, 1 or 2
+    uint32_t dmr_id;              // Own DMR radio ID, 0 = not set (no TX)
+    uint8_t dmr_micGain;          // DMR mic gain step + 1, 0 = not set (0 dB)
+    uint32_t dmr_privId;          // DMR private call target, 0 = group calls
+    uint8_t dmr_taOff;            // 1 = don't send the DMR talker alias
+    uint8_t dmr_monitor;          // DMR monitor: 0 off, 1 own TS, 2 any TS
+    uint32_t dmr_aprsId;          // DMR GPS/APRS destination, 0 = off
+    uint8_t dmr_aprsPtt;          // 1 = send the position after each TX
+    uint8_t dmr_aprsInterval;     // DMR APRS beacon interval index, 0 = off
+#endif
+#ifdef CONFIG_P25
+    // After the DMR fields, so that a record saved by a DMR build keeps them
+    uint8_t p25_preamble;         // P25 TX preamble option, bring-up aid
+    uint8_t p25_tx_level;         // P25 TX BB level
+    uint32_t p25_srcId;           // P25 Source ID (DMR ID)
+    uint32_t p25_dstId;           // P25 Destination ID (DMR ID or TG)
+    uint16_t p25_nac;             // P25 NAC
+    uint8_t p25_rx_invert : 1,    // P25 RX signal invert
+            p25_tx_invert : 1,    // P25 TX signal invert
+            p25_dst_check : 1;    // Check P25 destination ID on RX
+#endif
+#ifdef CONFIG_YSF_CS7000
+    char    ysf_dest[10];         // YSF destination callsign, empty = all
+    uint8_t ysf_txDgid;           // YSF DG-ID sent, 0..99
+    uint8_t ysf_rxDgid;           // YSF DG-ID received, 0 = all, 1..99
+#endif
+#if defined(CONFIG_YSF_CS7000) && defined(CONFIG_P25)
+    uint8_t ysf_txVw;             // 1 = YSF voice full rate (VW), 0 = DN
+#endif
+#ifdef CONFIG_NXDN_CS7000
+    uint8_t nxdn_ran;             // NXDN RAN, 0 = any (sent as 0), 1..63
+    uint16_t nxdn_id;             // Own NXDN unit ID, 0 = not set (no TX)
+    uint16_t nxdn_tg;             // NXDN talkgroup called, 0 = not set (10)
+#endif
+#ifdef CONFIG_SPK_GAIN
+    uint8_t spk_gain;             // Speaker gain step, 0 = not set (default)
+    uint8_t voice_gain;           // Digital voice gain step + 1, 0 = default
+#endif
+}
+__attribute__((packed));
 
 #ifdef CONFIG_P25
 // P25 TX preamble options: field-test/bring-up aid. The Kenwood options
@@ -111,7 +210,7 @@ enum p25_preamble_t
 #endif
 
 
-static const settings_t default_settings =
+static const struct settings default_settings =
 {
     100,                          // Brightness
 #ifdef CONFIG_SCREEN_CONTRAST
@@ -119,22 +218,18 @@ static const settings_t default_settings =
 #else
     255,                          // Contrast
 #endif
-    4,                            // Squelch level, 4 = S3
     0,                            // Vox level
     0,                            // UTC Timezone
-    false,                        // GPS enabled
     "N0CALL",                     // Default callsign
     TIMER_30S,                    // 30 seconds
-    0,                            // M17 CAN
     0,                            // Voice prompts off
-    0,                            // Phonetic spell off
-    1,                            // Automatic latch of macro menu enabled
+    false,                        // Phonetic spell off
+    true,                         // Automatic latch of macro menu enabled
+    false,                        // GPS disabled
+    false,                        // Don't update RTC with GPS
+    false,                        // Do not check M17 CAN on RX
+    false,                        // No battery icon
     0,                            // not used
-    false,                        // Check M17 CAN on RX
-    "",                           // Empty M17 destination
-    false,                        // Display battery icon
-    false,                        // Update RTC with GPS
-    "OpenRTX",                    // Default M17 meta text
 #ifdef CONFIG_DMR_CS7000
     0,                            // DMR colour code not set (1)
     0,                            // Receive all DMR talkgroups
@@ -184,16 +279,16 @@ static const settings_t default_settings =
 
 #ifdef CONFIG_DMR_CS7000
 /*
- * The DMR fields were added at the end of settings_t: settings saved by an
- * older build read back with them zeroed, so the colour code is stored plus
+ * The DMR fields were added at the end of struct settings: settings saved
+ * by an older build read back with them zeroed, so the colour code is stored plus
  * one and zero means the usual default of 1.
  */
-static inline uint8_t settings_dmrColourCode(const settings_t *s)
+static inline uint8_t settings_dmrColourCode(const struct settings *s)
 {
     return (s->dmr_cc == 0) ? 1 : ((s->dmr_cc - 1) & 0x0F);
 }
 
-static inline void settings_setDmrColourCode(settings_t *s, uint8_t cc)
+static inline void settings_setDmrColourCode(struct settings *s, uint8_t cc)
 {
     s->dmr_cc = (cc & 0x0F) + 1;
 }
@@ -204,14 +299,14 @@ static inline void settings_setDmrColourCode(settings_t *s, uint8_t cc)
  */
 #define DMR_MIC_GAIN_STEPS 9
 
-static inline uint8_t settings_dmrMicGainStep(const settings_t *s)
+static inline uint8_t settings_dmrMicGainStep(const struct settings *s)
 {
     if ((s->dmr_micGain == 0) || (s->dmr_micGain > DMR_MIC_GAIN_STEPS))
         return 4;
     return s->dmr_micGain - 1;
 }
 
-static inline void settings_setDmrMicGainStep(settings_t *s, uint8_t step)
+static inline void settings_setDmrMicGainStep(struct settings *s, uint8_t step)
 {
     s->dmr_micGain = (step % DMR_MIC_GAIN_STEPS) + 1;
 }
@@ -221,7 +316,7 @@ static inline void settings_setDmrMicGainStep(settings_t *s, uint8_t step)
  * filters apply), 1 = single timeslot (every call on the timeslot set),
  * 2 = any timeslot (every call).
  */
-static inline uint8_t settings_dmrMonitor(const settings_t *s)
+static inline uint8_t settings_dmrMonitor(const struct settings *s)
 {
     return (s->dmr_monitor > 2) ? 0 : s->dmr_monitor;
 }
@@ -240,7 +335,7 @@ static inline uint16_t settings_dmrAprsIntervalSec(uint8_t index)
 }
 
 // DMR timeslot filter: 0 = either timeslot, 1 = TS1, 2 = TS2
-static inline uint8_t settings_dmrTimeslot(const settings_t *s)
+static inline uint8_t settings_dmrTimeslot(const struct settings *s)
 {
     return (s->dmr_ts > 2) ? 0 : s->dmr_ts;
 }
@@ -270,17 +365,17 @@ static inline uint8_t settings_ysfDgid(uint8_t value)
 #define NXDN_ID_MAX 65519
 #define NXDN_TG_DEFAULT 10
 
-static inline uint8_t settings_nxdnRan(const settings_t *s)
+static inline uint8_t settings_nxdnRan(const struct settings *s)
 {
     return (s->nxdn_ran > NXDN_RAN_MAX) ? 0 : s->nxdn_ran;
 }
 
-static inline uint16_t settings_nxdnId(const settings_t *s)
+static inline uint16_t settings_nxdnId(const struct settings *s)
 {
     return (s->nxdn_id > NXDN_ID_MAX) ? 0 : s->nxdn_id;
 }
 
-static inline uint16_t settings_nxdnTg(const settings_t *s)
+static inline uint16_t settings_nxdnTg(const struct settings *s)
 {
     if ((s->nxdn_tg == 0) || (s->nxdn_tg > NXDN_ID_MAX))
         return NXDN_TG_DEFAULT;
@@ -299,7 +394,7 @@ static inline uint16_t settings_nxdnTg(const settings_t *s)
 #define SPK_GAIN_MAX 31
 #define SPK_GAIN_DEFAULT 8
 
-static inline uint8_t settings_spkGain(const settings_t *s)
+static inline uint8_t settings_spkGain(const struct settings *s)
 {
     if ((s->spk_gain < SPK_GAIN_MIN) || (s->spk_gain > SPK_GAIN_MAX))
         return SPK_GAIN_DEFAULT;
@@ -315,11 +410,54 @@ static inline uint8_t settings_spkGain(const settings_t *s)
 #define VOICE_GAIN_STEPS 9
 #define VOICE_GAIN_DEFAULT 4
 
-static inline uint8_t settings_voiceGain(const settings_t *s)
+static inline uint8_t settings_voiceGain(const struct settings *s)
 {
     if ((s->voice_gain == 0) || (s->voice_gain > VOICE_GAIN_STEPS))
         return VOICE_GAIN_DEFAULT;
     return s->voice_gain - 1;
+}
+#endif
+
+/**
+ * Initialize a settings storage.
+ *
+ * @param devA: NVM device number for storage partition A
+ * @param partA: partition number for storage partition A
+ * @param devB: NVM device number for storage partition B
+ * @param partB: partition number for storage partition B
+ * @return 0 if successful, a negative error code otherwise
+ */
+int settings_init(const uint32_t devA, const uint32_t partA,
+                  const uint32_t devB, const uint32_t partB);
+
+/**
+ * Initialize a settings storage using a single partition.
+ *
+ * @param dev: NVM device number
+ * @param part: partition number
+ * @return 0 if successful, a negative error code otherwise
+ */
+#define settings_initSingle(dev, part) \
+    settings_init(dev, part, NVM_DEVICE_NONE, NVM_PART_WHOLE_DEVICE)
+
+/**
+ * Load device settings from non-volatile memory.
+ *
+ * @param settings: pointer to settings data structure
+ * @return 0 if successful, a negative error code otherwise
+ */
+int settings_load(struct settings *settings);
+
+/**
+ * Save device settings to non-volatile memory.
+ * Will not perform any actual write if the settings haven't changed.
+ *
+ * @param settings: pointer to settings data structure
+ * @return 0 if successful, a negative error code otherwise
+ */
+int settings_save(const struct settings *settings);
+
+#ifdef __cplusplus
 }
 #endif
 
