@@ -120,7 +120,7 @@ jobs:
           runCmd: |
             meson setup build_linux &&
             meson setup --cross-file cross_cm4.txt build_cm4 &&
-            meson setup --cross-file cross_cm7.txt build_cm7 &&
+            meson setup --cross-file cross_cm7.txt -Dvoice_prompts=false build_cm7 &&
             meson compile -C build_linux openrtx_linux &&
             meson compile -C build_linux openrtx_linux_smallscreen &&
             meson compile -C build_linux openrtx_linux_mod17 &&
