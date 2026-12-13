@@ -1,6 +1,8 @@
 /*
  *   Copyright (C) 2010,2016 by Jonathan Naylor G4KLX
  *   Copyright (C) 2002 by Robert H. Morelos-Zaragoza. All rights reserved.
+ *
+ *   SPDX-License-Identifier: GPL-2.0-or-later
  */
 
 #include "protocols/P25/Golay24128.h"

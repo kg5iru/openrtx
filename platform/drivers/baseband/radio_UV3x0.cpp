@@ -118,6 +118,7 @@ void radio_setOpmode(const enum opmode mode)
             #endif
             break;
 
+#ifdef CONFIG_P25
         case OPMODE_P25:
             // Same 4FSK over LINE_IN scheme as M17
             at1846s.setOpMode(AT1846S_OpMode::DMR); // AT1846S in DMR mode, disables RX filter
@@ -125,6 +126,7 @@ void radio_setOpmode(const enum opmode mode)
             C6000.fmMode();                         // HR_C6000 in FM mode
             C6000.setInputGain(+6);                 // Input gain in dB, as M17
             break;
+#endif
 
         default:
             break;
@@ -215,9 +217,11 @@ void radio_enableTx()
             C6000.startAnalogTx(TxAudioSource::LINE_IN, FmConfig::BW_25kHz);
             break;
 
+#ifdef CONFIG_P25
         case OPMODE_P25:
             C6000.startAnalogTx(TxAudioSource::LINE_IN, FmConfig::BW_25kHz);
             break;
+#endif
 
         default:
             break;
