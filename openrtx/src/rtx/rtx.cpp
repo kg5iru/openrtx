@@ -27,7 +27,7 @@ static OpMode_FM fmMode;          // FM mode handler
 static OpMode_M17 m17Mode;        // M17 mode handler
 #endif
 #ifdef CONFIG_DMR_CS7000
-static OpMode_DMR dmrMode;        // DMR (RX only) on CS7000-M17 Plus
+static OpMode_DMR dmrMode; // DMR (RX only) on CS7000-M17 Plus
 #endif
 
 void rtx_init(pthread_mutex_t *m)

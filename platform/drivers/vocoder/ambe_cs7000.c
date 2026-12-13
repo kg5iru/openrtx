@@ -146,14 +146,14 @@ void ambe_cs7000_init(ambe_cs7000_t *c)
     FN(fn_init_b, INIT_B)(st + 0x16e4, 1);
     FN(fn_init_b, INIT_C)(st + 0x1a40, 1); /* same shape: (block, 1) */
     FN(fn_init_b, INIT_B)(st + 0x2238, 1);
-    FN(fn_init_d, INIT_D)
-    (st, rs(R4, 0x18), rs(R4, 0x1a), rs(R4, 0x1c), rs(R4, 0x1e), rs(R4, 0x20),
-     rs(R4, 0x22), rs(R4, 0x24), rs(R4, 0x26), rs(R4, 0x28), rs(R4, 0x2a));
+    FN(fn_init_d, INIT_D)(st, rs(R4, 0x18), rs(R4, 0x1a), rs(R4, 0x1c),
+                          rs(R4, 0x1e), rs(R4, 0x20), rs(R4, 0x22),
+                          rs(R4, 0x24), rs(R4, 0x26), rs(R4, 0x28),
+                          rs(R4, 0x2a));
     FN(fn_init_e, INIT_E)(st, rs(R4, 0x14), rs(R4, 0x16));
     FN(fn_init_e, INIT_F)(st + 0x1a40, rs(X, 0x1a), rs(X, 0x1c));
-    FN(fn_synth, SYNTH)
-    ((int16_t *)(st + 0x2516), 0x50, (s16a *)(st + BITS_OFF), 0, 8, 0,
-     st + 0x1a40);
+    FN(fn_synth, SYNTH)((int16_t *)(st + 0x2516), 0x50, (s16a *)(st + BITS_OFF),
+                        0, 8, 0, st + 0x1a40);
 
     /* the stock init clears these after priming the synthesiser */
     R4[2] = 0;
@@ -184,8 +184,8 @@ void ambe_cs7000_encode(ambe_cs7000_t *c, const int16_t pcm[160],
     s16a *bits = (s16a *)(st + OUT_OFF);
     for (int half = 0; half < 2; half++) {
         memcpy(c->pcm_in, pcm + 80 * half, 160);
-        FN(fn_enc_half, ENC_HALF)
-        (bits, rs(R4, 0xe), c->pcm_in, 80, 0x800, half, rs(R4, 0x12), st);
+        FN(fn_enc_half, ENC_HALF)(bits, rs(R4, 0xe), c->pcm_in, 80, 0x800, half,
+                                  rs(R4, 0x12), st);
     }
     FN(fn_enc_fec, ENC_FEC)(bits, bits, rs(R4, 0x10), st + 0x16e4);
     memset(out, 0, 9); /* 72 bit halfwords -> 9 bytes, MSB first */
@@ -213,8 +213,8 @@ int ambe_cs7000_decode(ambe_cs7000_t *c, const uint8_t in[9], int16_t pcm[160])
     }
     int32_t stk0 = (int16_t)(ru(X, 4) | err);
     for (int flag = 0; flag < 2; flag++) {
-        FN(fn_synth, SYNTH)
-        (c->pcm_out, 0x50, bits, rs(X, 0x16), stk0, flag, st + 0x1a40);
+        FN(fn_synth, SYNTH)(c->pcm_out, 0x50, bits, rs(X, 0x16), stk0, flag,
+                            st + 0x1a40);
         memcpy(pcm + 80 * flag, c->pcm_out, 160);
     }
     c->rx_slot = (uint8_t)((c->rx_slot + 1) % 3);
