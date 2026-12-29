@@ -5,7 +5,6 @@
  */
 
 #include <interfaces/platform.h>
-#include <interfaces/delays.h>
 #include <interfaces/audio.h>
 #include <interfaces/radio.h>
 #include <cstring>
@@ -157,15 +156,16 @@ void OpMode_P25::offState(rtxStatus_t *const status)
         return;
     }
 
-    if (platform_getPttStatus() && (status->txDisable == 0)) {
+    if (platform_getPttStatus() && (status->pttDisable == 0)) {
         startTx = true;
         status->opStatus = TX;
         return;
     }
 
-    // Sleep for 30ms if there is nothing else to do in order to prevent the
-    // rtx thread looping endlessly and locking up all the other tasks
-    sleepFor(0, 30);
+    // Nothing can be transmitted: PTT was released or TX got inhibited before
+    // the transmission started. Go back to RX, nothing else leaves this state.
+    startRx = true;
+    status->opStatus = RX;
 }
 
 void OpMode_P25::rxState(rtxStatus_t *const status)
@@ -203,7 +203,7 @@ void OpMode_P25::rxState(rtxStatus_t *const status)
         status->lsfOk = false;
     }
 
-    if (platform_getPttStatus()) {
+    if (platform_getPttStatus() && (status->pttDisable == 0)) {
         demodulator.stopBasebandSampling();
         stopRxAudio();
         locked = false;

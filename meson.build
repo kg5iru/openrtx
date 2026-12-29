@@ -1459,6 +1459,10 @@ m17_opmode_ptt_test = executable('m17_opmode_ptt_test',
                                  sources : unit_test_src + ['tests/unit/M17_opmode_ptt.cpp'],
                                  kwargs  : unit_test_opts)
 
+p25_opmode_ptt_test = executable('p25_opmode_ptt_test',
+                                 sources : unit_test_src + ['tests/unit/P25_opmode_ptt.cpp'],
+                                 kwargs  : unit_test_opts)
+
 m17_packet_opmode_test = executable('m17_packet_opmode_test',
                                      sources : unit_test_src + ['tests/unit/M17_packet_opmode.cpp'],
                                      kwargs  : unit_test_opts)
@@ -1502,6 +1506,8 @@ test('M17 Meta Text Unit Test',         m17_metatext_test)
 test('P25 o25 Modem Loopback Unit Test', p25_o25_loopback_test)
 test('P25 o25 NID Unit Test', p25_o25_nid_test)
 test('P25 o25 Framing Unit Test', p25_o25_framing_test)
+# Not parallel: shares /tmp/baseband.raw with the M17 OpMode tests
+test('P25 OpMode PTT Test', p25_opmode_ptt_test, is_parallel : false)
 test('Codeplug Test',         cps_test)
 ## test('Linux InputStream Test', linux_inputStream_test)
 test('minmea conversion Test', minmea_conversion_test)
