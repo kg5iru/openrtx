@@ -135,14 +135,14 @@ static inline bool irqEnabled(IRQn_Type irq)
 }
 #endif
 
-ScopedChipSelect::ScopedChipSelect(const struct spiDevice *spi,
+ScopedChipSelect::ScopedChipSelect(const struct spiBus *spi,
                                    const struct gpioPin& cs) : spi(spi), cs(cs),
                                    fenced(0)
 {
 #ifdef PLATFORM_CS7000P
     if(inInterrupt() == false)
     {
-        spi_acquire(spi);
+        spiBus_lock(spi);
         for(unsigned int i = 0; i < 3; i++)
         {
             if(irqEnabled(dmrIrqs[i]))
@@ -155,7 +155,7 @@ ScopedChipSelect::ScopedChipSelect(const struct spiDevice *spi,
         __ISB();
     }
 #else
-    spi_acquire(spi);
+    spiBus_lock(spi);
 #endif
     gpioPin_clear(&cs);
 }
@@ -176,10 +176,10 @@ ScopedChipSelect::~ScopedChipSelect()
             if(fenced & (1u << i))
                 NVIC_EnableIRQ(dmrIrqs[i]);
         }
-        spi_release(spi);
+        spiBus_release(spi);
     }
 #else
-    spi_release(spi);
+    spiBus_release(spi);
 #endif
 }
 

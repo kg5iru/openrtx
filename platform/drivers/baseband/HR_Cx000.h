@@ -52,7 +52,7 @@ public:
      * @param uSpi: pointer to SPI device for "user" SPI interface.
      * @param uCs: gpioPin object for "user" SPI chip select.
      */
-    HR_Cx000(const struct spiDevice *uSpi, const struct gpioPin uCs) : uSpi(uSpi), uCs(uCs)
+    HR_Cx000(const struct spiBus *uSpi, const struct gpioPin uCs) : uSpi(uSpi), uCs(uCs)
     {
         // Configure chip select pin
         gpioPin_setMode(&uCs, OUTPUT);
@@ -212,8 +212,8 @@ public:
         cmd[1] = 0x00;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, cmd, 2);
-        spi_send(uSpi, audio, 64);
+        spiBus_send(uSpi, cmd, 2);
+        spiBus_send(uSpi, audio, 64);
     }
 
 private:
@@ -234,7 +234,7 @@ private:
         data[2] = value;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, data, 3);
+        spiBus_send(uSpi, data, 3);
     }
 
     /**
@@ -254,7 +254,7 @@ private:
         cmd[2] = 0x00;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_transfer(uSpi, cmd, ret, 3);
+        spiBus_transfer(uSpi, cmd, ret, 3);
 
         return ret[2];
     }
@@ -269,7 +269,7 @@ private:
     void sendSequence(const uint8_t *seq, const size_t len)
     {
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, seq, len);
+        spiBus_send(uSpi, seq, len);
     }
 
     /**
@@ -300,7 +300,7 @@ protected:
         SPI_FLAGS_EXTD = 0x40,    ///< Use 16-bit addressing (HR_C6000 only)
     };
 
-    const struct spiDevice *uSpi;
+    const struct spiBus *uSpi;
     const struct gpioPin uCs;
 };
 
@@ -326,7 +326,7 @@ public:
      *
      * @param dev: pointer to device interface.
      */
-    ScopedChipSelect(const struct spiDevice *spi, const struct gpioPin& cs);
+    ScopedChipSelect(const struct spiBus *spi, const struct gpioPin& cs);
 
     /**
      * Destructor.
@@ -336,7 +336,7 @@ public:
     ~ScopedChipSelect();
 
 private:
-    const struct spiDevice *spi;
+    const struct spiBus *spi;
     const struct gpioPin& cs;
     unsigned int fenced; ///< DMR interrupt lines masked by this transaction (CS7000-PLUS)
 };

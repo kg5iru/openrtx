@@ -12,6 +12,7 @@
 #include "core/state.h"
 #include "core/battery.h"
 #include "core/vfo.h"
+#include "core/utils.h"
 #include "hwconfig.h"
 #include "interfaces/platform.h"
 #include "interfaces/nvmem.h"
@@ -204,6 +205,16 @@ void state_init()
             migrateVfo(&state.channel, &oldVfo, &oldSettings);
         else
             state.channel = cps_getDefaultChannel();
+    }
+
+    /*
+     * A VFO saved by a firmware with wider band limits can lie outside the
+     * bands of the radio: the UI then refuses every step from there, yet
+     * nothing stops a transmission on it. Fall back to the default channel.
+     */
+    if ((!freqInBand(state.channel.rx_frequency))
+        || (!freqInBand(state.channel.tx_frequency))) {
+        state.channel = cps_getDefaultChannel();
     }
 
     /*

@@ -26,7 +26,7 @@ static const hwInfo_t hwInfo =
     .vhf_minFreq = 0,
     .vhf_maxFreq = 0,
     .uhf_minFreq = 400,
-    .uhf_maxFreq = 527
+    .uhf_maxFreq = 512
 };
 
 
@@ -42,7 +42,7 @@ void platform_init()
     gpio_setMode(GPIOEXT_CLK, OUTPUT);
     gpio_setMode(GPIOEXT_DAT, OUTPUT);
 
-    spi_init((const struct spiDevice *) &spiSr);
+    spiBus_init((const struct spiBus *) &spiSr);
     gpioShiftReg_init(&extGpio);
     adcStm32_init(&adc1);
     nvm_init();

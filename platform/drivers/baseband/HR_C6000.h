@@ -31,7 +31,7 @@ public:
      * @param uSpi: pointer to SPI device for "user" SPI interface.
      * @param uCs: gpioPin object for "user" SPI chip select.
      */
-    HR_C6000(const struct spiDevice *uSpi, const struct gpioPin uCs) :
+    HR_C6000(const struct spiBus *uSpi, const struct gpioPin uCs) :
         HR_Cx000< C6000_SpiOpModes >(uSpi, uCs) { }
 
     /**
@@ -99,8 +99,8 @@ public:
         cmd[2] = (addr >> 8) & 0x07;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, cmd, 3);
-        spi_send(uSpi, data, len);
+        spiBus_send(uSpi, cmd, 3);
+        spiBus_send(uSpi, data, len);
     }
 
     /**
@@ -120,8 +120,8 @@ public:
         cmd[2] = (addr >> 8) & 0x07;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, cmd, 3);
-        spi_receive(uSpi, data, len);
+        spiBus_send(uSpi, cmd, 3);
+        spiBus_receive(uSpi, data, len);
     }
 
     /**
@@ -137,8 +137,8 @@ public:
         cmd[1] = addr;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, cmd, 2);
-        spi_receive(uSpi, data, len);
+        spiBus_send(uSpi, cmd, 2);
+        spiBus_receive(uSpi, data, len);
     }
 
     /**
@@ -156,8 +156,8 @@ public:
         cmd[1] = addr;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, cmd, 2);
-        spi_send(uSpi, data, len);
+        spiBus_send(uSpi, cmd, 2);
+        spiBus_send(uSpi, data, len);
     }
 
 private:
@@ -179,7 +179,7 @@ private:
         data[3] = value;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, data, 4);
+        spiBus_send(uSpi, data, 4);
     }
 
     /**
@@ -200,8 +200,8 @@ private:
         data[1] = addr & 0xFF;
 
         ScopedChipSelect cs(uSpi, uCs);
-        spi_send(uSpi, data, sizeof(data));
-        spi_receive(uSpi, value, 1);
+        spiBus_send(uSpi, data, sizeof(data));
+        spiBus_receive(uSpi, value, 1);
 
         return value[0];
     }

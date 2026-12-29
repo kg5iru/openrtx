@@ -59,7 +59,7 @@ static void vspiReadVoice(uint8_t out[27])
     uint8_t tx[29] = { 0x83, 0x00 };
     uint8_t rx[29];
     gpio_clearPin(V_SPI_CS);
-    spi_transfer(&v_spi, tx, rx, sizeof(tx));
+    spiBus_transfer(&v_spi, tx, rx, sizeof(tx));
     gpio_setPin(V_SPI_CS);
     for (int i = 0; i < 27; i++)
         out[i] = rx[2 + i];
