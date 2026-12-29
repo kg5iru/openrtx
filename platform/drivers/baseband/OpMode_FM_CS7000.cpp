@@ -285,7 +285,7 @@ void OpMode_FM_CS7000::update(rtxStatus_t *const status, const bool newCfg)
 
     // TX logic: the microphone, or the computer when it asked (CAT)
     bool ptt = platform_getPttStatus();
-    if (ptt && (status->opStatus != TX) && (status->txDisable == 0)) {
+    if (ptt && (status->opStatus != TX) && (status->pttDisable == 0)) {
         audioPath_release(rxAudioPath);
         stopUsbRx();
         radio_disableRtx();

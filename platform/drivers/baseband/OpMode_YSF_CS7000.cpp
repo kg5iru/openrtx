@@ -183,8 +183,8 @@ void OpMode_YSF::update(rtxStatus_t *const status, const bool newCfg)
 
     if (!transmitting && ptt && !pttHeld && (status->opStatus == RX)) {
         pttHeld = true;
-        if (status->txDisable != 0)
-            LOG_W("ysf", "PTT: transmit disabled on this channel");
+        if (status->pttDisable != 0)
+            LOG_W("ysf", "PTT: transmit disabled (channel or menu)");
         else
             startTx(status);
     }

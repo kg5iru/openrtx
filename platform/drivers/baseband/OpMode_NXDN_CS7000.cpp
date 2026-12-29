@@ -151,8 +151,8 @@ void OpMode_NXDN::update(rtxStatus_t *const status, const bool newCfg)
 
     if (!transmitting && ptt && !pttHeld && (status->opStatus == RX)) {
         pttHeld = true;
-        if (status->txDisable != 0)
-            LOG_W("nxdn", "PTT: transmit disabled on this channel");
+        if (status->pttDisable != 0)
+            LOG_W("nxdn", "PTT: transmit disabled (channel or menu)");
         else if (status->nxdnId == 0)
             LOG_W("nxdn", "PTT: no NXDN ID set (Settings > NXDN)");
         else

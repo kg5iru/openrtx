@@ -196,8 +196,8 @@ void OpMode_DMR::update(rtxStatus_t *const status, const bool newCfg)
     if (!transmitting && ptt && !pttHeld && (status->opStatus == RX)
         && (wakePhase == WAKE_NONE)) {
         pttHeld = true;
-        if (status->txDisable != 0)
-            LOG_W("dmr", "PTT: transmit disabled on this channel");
+        if (status->pttDisable != 0)
+            LOG_W("dmr", "PTT: transmit disabled (channel or menu)");
         else if (status->dmrRadioId == 0)
             LOG_W("dmr", "PTT: no radio ID set (Settings > DMR)");
         else if ((status->dmrTimeslot != 0) && !bsLocked) {
