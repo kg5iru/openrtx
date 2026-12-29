@@ -322,10 +322,10 @@ void OpMode_FM_CS7000::update(rtxStatus_t *const status, const bool newCfg)
     // LED control logic
     switch (status->opStatus) {
         case RX:
-            if (radio_checkRxDigitalSquelch()) {
+            if ((status->rxToneEn == 1) && radio_checkRxDigitalSquelch()) {
                 platform_ledOn(GREEN); // Red + green: tone squelch open
                 platform_ledOn(RED);
-            } else if (rfSqlOpen) {
+            } else if ((status->rxToneEn == 0) && rfSqlOpen) {
                 platform_ledOn(GREEN); // Green only: RF squelch open
                 platform_ledOff(RED);
             } else {
